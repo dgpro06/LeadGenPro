@@ -1,0 +1,315 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - LeadGen Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        canvas: {
+                            light: '#FAFAF9',
+                            dark: '#0F172A',
+                        },
+                        accent: {
+                            500: '#0D9488',
+                            600: '#0F766E',
+                            400: '#2DD4BF',
+                        },
+                        pop: {
+                            500: '#F97316',
+                            600: '#EA580C',
+                            400: '#FB923C',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::selection {
+            background: #F97316;
+            color: white;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #334155;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-canvas-light dark:bg-canvas-dark text-slate-900 dark:text-slate-50 min-h-screen transition-colors duration-500">
+    <!-- Navigation -->
+    <nav class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 transition-colors">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <a href="{% url 'home' %}" class="flex items-center space-x-2 group">
+                    <div class="bg-accent-500 text-white p-1.5 rounded-lg transition-transform group-hover:scale-105 shadow-lg shadow-accent-500/30">
+                        <i data-lucide="zap" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-xl font-bold text-slate-900 dark:text-white">LeadGen Pro</span>
+                </a>
+                <div class="flex items-center space-x-6">
+                    <button id="themeToggle" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 transition-colors">
+                        <i data-lucide="moon" class="w-5 h-5 hidden dark:block"></i>
+                        <i data-lucide="sun" class="w-5 h-5 block dark:hidden"></i>
+                    </button>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-400">
+                            <i data-lucide="user" class="w-4 h-4"></i>
+                        </div>
+                        <span class="text-slate-700 dark:text-slate-300 font-medium">{{ user.username }}</span>
+                    </div>
+                    <form method="POST" action="{% url 'logout' %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">Sign Out</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Content -->
+    <div class="container mx-auto px-6 py-12">
+        <!-- Welcome Section -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-8 mb-8 shadow-sm transition-colors">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h1 class="text-3xl font-bold text-slate-900 dark:text-white mb-2">
+                        Welcome back, {{ user.first_name|default:user.username }}! 👋
+                    </h1>
+                    <p class="text-slate-500 dark:text-slate-400">
+                        Ready to generate some leads? Your pipeline is waiting.
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-3">
+                    <a href="{% url 'submit_icp' %}" class="bg-accent-600 dark:bg-accent-500 text-white px-5 py-2.5 rounded-lg font-semibold hover:bg-accent-500 dark:hover:bg-accent-400 transition shadow-sm flex items-center gap-2">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Submit ICP
+                    </a>
+                    <a href="{% url 'upload_csv' %}" class="bg-white dark:bg-slate-700 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-600 px-5 py-2.5 rounded-lg font-semibold hover:bg-slate-50 dark:hover:bg-slate-600 transition shadow-sm flex items-center gap-2">
+                        <i data-lucide="upload" class="w-4 h-4"></i> Upload CSV
+                    </a>
+                    <a href="http://localhost:8501/" target="_blank" class="bg-white dark:bg-slate-700 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-600 px-5 py-2.5 rounded-lg font-semibold hover:bg-slate-50 dark:hover:bg-slate-600 transition shadow-sm flex items-center gap-2">
+                        <i data-lucide="mail" class="w-4 h-4"></i> Generate Email
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Section -->
+        <div class="grid md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 hover:shadow-md transition">
+                <div class="flex items-center justify-between mb-4">
+                    <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Total Leads</p>
+                    <i data-lucide="users" class="w-5 h-5 text-accent-500"></i>
+                </div>
+                <p class="text-3xl font-bold text-slate-900 dark:text-white">{{ total_leads }}</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 hover:shadow-md transition">
+                <div class="flex items-center justify-between mb-4">
+                    <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Verified</p>
+                    <i data-lucide="check-circle" class="w-5 h-5 text-green-500"></i>
+                </div>
+                <p class="text-3xl font-bold text-slate-900 dark:text-white">{{ verified_leads }}</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 hover:shadow-md transition">
+                <div class="flex items-center justify-between mb-4">
+                    <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Sent</p>
+                    <i data-lucide="send" class="w-5 h-5 text-pop-500"></i>
+                </div>
+                <p class="text-3xl font-bold text-slate-900 dark:text-white">{{ sent_emails }}</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 hover:shadow-md transition">
+                <div class="flex items-center justify-between mb-4">
+                    <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Response Rate</p>
+                    <i data-lucide="bar-chart-2" class="w-5 h-5 text-accent-400"></i>
+                </div>
+                <p class="text-3xl font-bold text-slate-900 dark:text-white">{{ response_rate }}%</p>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="grid md:grid-cols-3 gap-8 mb-8">
+            <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-8 hover:border-accent-500 dark:hover:border-accent-400 transition group">
+                <div class="w-10 h-10 bg-accent-100 dark:bg-accent-900/30 rounded-lg flex items-center justify-center mb-4 text-accent-600 dark:text-accent-400 group-hover:bg-accent-500 group-hover:text-white dark:group-hover:bg-accent-500 transition-colors">
+                    <i data-lucide="target" class="w-5 h-5"></i>
+                </div>
+                <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-3">Generate Leads</h2>
+                <p class="text-slate-500 dark:text-slate-400 mb-6 text-sm leading-relaxed">
+                    Submit your Ideal Customer Profile and let our AI find the perfect matches for you.
+                </p>
+                <a href="{% url 'submit_icp' %}" class="text-accent-600 dark:text-accent-400 font-semibold hover:text-accent-500 dark:hover:text-accent-300 transition inline-flex items-center text-sm">
+                    Get Started <i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i>
+                </a>
+            </div>
+
+            <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-8 hover:border-accent-500 dark:hover:border-accent-400 transition group">
+                <div class="w-10 h-10 bg-accent-100 dark:bg-accent-900/30 rounded-lg flex items-center justify-center mb-4 text-accent-600 dark:text-accent-400 group-hover:bg-accent-500 group-hover:text-white dark:group-hover:bg-accent-500 transition-colors">
+                    <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+                </div>
+                <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-3">Upload CSV</h2>
+                <p class="text-slate-500 dark:text-slate-400 mb-6 text-sm leading-relaxed">
+                    Import your existing lists to enrich data, verify emails, and start outreach.
+                </p>
+                <a href="{% url 'upload_csv' %}" class="text-accent-600 dark:text-accent-400 font-semibold hover:text-accent-500 dark:hover:text-accent-300 transition inline-flex items-center text-sm">
+                    Upload File <i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i>
+                </a>
+            </div>
+
+            <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-8 hover:border-pop-500 dark:hover:border-pop-400 transition group">
+                <div class="w-10 h-10 bg-pop-100 dark:bg-pop-900/30 rounded-lg flex items-center justify-center mb-4 text-pop-600 dark:text-pop-400 group-hover:bg-pop-500 group-hover:text-white dark:group-hover:bg-pop-500 transition-colors">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </div>
+                <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-3">Generate Email</h2>
+                <p class="text-slate-500 dark:text-slate-400 mb-6 text-sm leading-relaxed">
+                    Create personalized, high-converting email sequences using our advanced AI.
+                </p>
+                <a href="http://localhost:8501/" target="_blank" class="text-pop-600 dark:text-pop-400 font-semibold hover:text-pop-500 dark:hover:text-pop-300 transition inline-flex items-center text-sm">
+                    Open Generator <i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden transition-colors">
+            <div class="p-6 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/50">
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white">Recent Submissions</h2>
+                <a href="{% url 'submit_icp' %}" class="text-accent-600 dark:text-accent-400 hover:text-accent-500 dark:hover:text-accent-300 font-medium text-sm flex items-center">
+                    View All <i data-lucide="chevron-right" class="w-4 h-4 ml-1"></i>
+                </a>
+            </div>
+            
+            {% if recent_submissions %}
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead class="text-xs text-slate-500 dark:text-slate-400 uppercase bg-slate-50/50 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-700">
+                        <tr>
+                            <th class="px-6 py-3 font-medium">Company / ICP</th>
+                            <th class="px-6 py-3 font-medium">Status</th>
+                            <th class="px-6 py-3 font-medium">Results</th>
+                            <th class="px-6 py-3 font-medium">Date</th>
+                            <th class="px-6 py-3 font-medium"></th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+                        {% for submission in recent_submissions %}
+                        <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition">
+                            <td class="px-6 py-4">
+                                <div class="font-medium text-slate-900 dark:text-white">{{ submission.company_name }}</div>
+                                {% if submission.icp_description %}
+                                <div class="text-slate-500 dark:text-slate-400 truncate max-w-[200px]">{{ submission.icp_description|truncatewords:5 }}</div>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4">
+                                {% if submission.status == 'completed' %}
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300">
+                                    Completed
+                                </span>
+                                {% elif submission.status == 'processing' %}
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300">
+                                    Processing
+                                </span>
+                                {% elif submission.status == 'pending' %}
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-300">
+                                    Pending
+                                </span>
+                                {% else %}
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300">
+                                    {{ submission.status }}
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="text-slate-900 dark:text-white font-medium">
+                                    {{ submission.generated_leads }} Leads
+                                </div>
+                                {% if submission.verified_leads > 0 %}
+                                <div class="text-green-600 dark:text-green-400 text-xs">{{ submission.verified_leads }} Verified</div>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 text-slate-500 dark:text-slate-400">
+                                {{ submission.submitted_at|date:"M d, Y" }}
+                            </td>
+                            <td class="px-6 py-4 text-right">
+                                {% if submission.generated_leads > 0 %}
+                                <a href="{% url 'view_leads' submission.id %}" class="text-accent-600 dark:text-accent-400 hover:text-accent-500 dark:hover:text-accent-300 font-medium">
+                                    View
+                                </a>
+                                {% else %}
+                                <span class="text-slate-300 dark:text-slate-600 cursor-not-allowed">View</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-16 px-6">
+                <div class="w-16 h-16 bg-slate-100 dark:bg-slate-700 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="inbox" class="w-8 h-8 text-slate-400 dark:text-slate-500"></i>
+                </div>
+                <h3 class="text-slate-900 dark:text-white font-medium mb-1">No submissions yet</h3>
+                <p class="text-slate-500 dark:text-slate-400 text-sm mb-6">Start your first lead generation campaign today.</p>
+                <a href="{% url 'submit_icp' %}" class="inline-flex items-center bg-accent-600 dark:bg-accent-500 text-white px-5 py-2.5 rounded-lg font-medium hover:bg-accent-500 dark:hover:bg-accent-400 transition">
+                    Create Campaign
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 mt-12 py-8 transition-colors">
+        <div class="container mx-auto px-6 text-center text-slate-500 dark:text-slate-400 text-sm">
+            <p>&copy; 2024 LeadGen Pro. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+        
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+
+        themeToggle?.addEventListener('click', () => {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.theme = 'light';
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.theme = 'dark';
+            }
+        });
+    </script>
+</body>
+</html>

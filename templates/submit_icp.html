@@ -1,0 +1,311 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Your ICP - LeadGen Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        canvas: {
+                            light: '#FAFAF9',
+                            dark: '#0F172A',
+                        },
+                        accent: {
+                            500: '#0D9488',
+                            600: '#0F766E',
+                            400: '#2DD4BF',
+                        },
+                        pop: {
+                            500: '#F97316',
+                            600: '#EA580C',
+                            400: '#FB923C',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::selection {
+            background: #F97316;
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-canvas-light dark:bg-canvas-dark min-h-screen transition-colors duration-500">
+    <!-- Navigation -->
+    <nav class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-md transition-colors">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <a href="{% url 'home' %}" class="flex items-center space-x-2">
+                    <div class="bg-accent-500 text-white p-1.5 rounded-lg shadow-lg shadow-accent-500/30">
+                        <i data-lucide="zap" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-2xl font-bold text-slate-900 dark:text-white">LeadGen Pro</span>
+                </a>
+                <div class="flex items-center space-x-4">
+                    <button id="themeToggle" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 transition-colors">
+                        <i data-lucide="moon" class="w-5 h-5 hidden dark:block"></i>
+                        <i data-lucide="sun" class="w-5 h-5 block dark:hidden"></i>
+                    </button>
+                    <a href="{% url 'dashboard' %}" class="text-slate-600 dark:text-slate-400 hover:text-accent-600 dark:hover:text-accent-400 transition">Dashboard</a>
+                    <form method="POST" action="{% url 'logout' %}" style="display: inline; margin: 0;">
+                        {% csrf_token %}
+                        <button type="submit" class="text-slate-600 dark:text-slate-400 hover:text-accent-600 dark:hover:text-accent-400 transition">Sign Out</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-6 py-12 max-w-5xl">
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <div class="inline-flex items-center justify-center w-20 h-20 bg-accent-100 dark:bg-accent-900/30 rounded-full mb-6">
+                <i data-lucide="target" class="w-10 h-10 text-accent-600 dark:text-accent-400"></i>
+            </div>
+            <h1 class="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white mb-4">
+                Submit Your Ideal Customer Profile
+            </h1>
+            <p class="text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
+                Describe your ideal customer and we'll use AI to generate targeted leads matching your criteria.
+            </p>
+        </div>
+
+        <!-- ICP Form -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl p-8 md:p-12 border border-slate-200 dark:border-slate-700 transition-colors">
+            <form id="icpForm" method="POST" enctype="multipart/form-data" class="space-y-6">
+                {% csrf_token %}
+                
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="bg-{% if message.tags == 'success' %}green{% else %}red{% endif %}-50 border border-{% if message.tags == 'success' %}green{% else %}red{% endif %}-200 text-{% if message.tags == 'success' %}green{% else %}red{% endif %}-700 px-4 py-3 rounded-lg">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <!-- Company Information -->
+                <div class="border-b border-slate-200 dark:border-slate-700 pb-6">
+                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">Company Information</h2>
+                    
+                    <div>
+                        <label for="company_name" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                            Company Name *
+                        </label>
+                        <input id="company_name" name="company_name" type="text" required
+                               class="appearance-none relative block w-full px-4 py-3 border border-slate-300 dark:border-slate-600 placeholder-slate-400 dark:placeholder-slate-500 text-slate-900 dark:text-white bg-white dark:bg-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent transition-colors"
+                               placeholder="Acme Inc.">
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                        <div>
+                            <label for="your_name" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                                Your Name *
+                            </label>
+                            <input id="your_name" name="your_name" type="text" required
+                                   class="appearance-none relative block w-full px-4 py-3 border border-slate-300 dark:border-slate-600 placeholder-slate-400 dark:placeholder-slate-500 text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent"
+                                   placeholder="John Doe">
+                        </div>
+
+                        <div>
+                            <label for="email_address" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                                Email Address *
+                            </label>
+                            <input id="email_address" name="email_address" type="email" required
+                                   class="appearance-none relative block w-full px-4 py-3 border border-slate-300 dark:border-slate-600 placeholder-slate-400 dark:placeholder-slate-500 text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent"
+                                   placeholder="your@email.com">
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <label for="phone_number" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                            Phone Number
+                        </label>
+                        <input id="phone_number" name="phone_number" type="tel"
+                               class="appearance-none relative block w-full px-4 py-3 border border-slate-300 dark:border-slate-600 placeholder-slate-400 dark:placeholder-slate-500 text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent"
+                               placeholder="(555) 123-4567">
+                    </div>
+                </div>
+
+                <!-- ICP Details -->
+                <div class="border-b border-slate-200 dark:border-slate-700 pb-6">
+                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">Ideal Customer Profile</h2>
+                    
+                    <div>
+                        <label for="icp_file" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                            Upload Your ICP Excel File (Optional)
+                        </label>
+                        <div class="border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-lg p-6 text-center hover:border-accent-500 dark:hover:border-accent-400 transition">
+                            <input type="file" id="icp_file" name="icp_file" accept=".xlsx,.xls" 
+                                   class="hidden" 
+                                   onchange="document.getElementById('file-name').textContent = this.files[0] ? this.files[0].name : 'No file chosen'">
+                            <svg class="w-12 h-12 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                            </svg>
+                            <p class="text-slate-600 dark:text-slate-400 mb-2">
+                                <span class="text-accent-600 dark:text-accent-400 cursor-pointer" onclick="document.getElementById('icp_file').click()">
+                                    Click to upload
+                                </span>
+                                or drag and drop
+                            </p>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Excel files only (.xlsx, .xls)</p>
+                            <p class="text-sm text-accent-600 dark:text-accent-400 mt-2" id="file-name">No file chosen</p>
+                        </div>
+                        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                            Optional: Upload your ICP Excel file for additional analysis
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Apollo.io Search Parameters (Mandatory) -->
+                <div class="border-b border-slate-200 dark:border-slate-700 pb-6">
+                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">Apollo.io Search Parameters *</h2>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 mb-6">
+                        Specify search criteria for Apollo.io to find leads matching your ideal customer profile. All fields are required.
+                    </p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="company_size_search" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                                Company Size *
+                            </label>
+                            <select id="company_size_search" name="company_size_search" required
+                                    class="appearance-none relative block w-full px-4 py-3 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent">
+                                <option value="">Select company size</option>
+                                <option value="1-10">1-10 employees</option>
+                                <option value="11-50">11-50 employees</option>
+                                <option value="51-200">51-200 employees</option>
+                                <option value="201-500">201-500 employees</option>
+                                <option value="501-1000">501-1000 employees</option>
+                                <option value="1000+">1000+ employees</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="location_search" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                                Geographic Location *
+                            </label>
+                            <input id="location_search" name="location_search" type="text" required
+                                   class="appearance-none relative block w-full px-4 py-3 border border-slate-300 dark:border-slate-600 placeholder-slate-400 dark:placeholder-slate-500 text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent"
+                                   placeholder="e.g., California, US or New York, US">
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Format: City, State/Country (e.g., "San Francisco, US")</p>
+                        </div>
+
+                        <div>
+                            <label for="category_search" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                                Industry Category *
+                            </label>
+                            <select id="category_search" name="category_search" required
+                                    class="appearance-none relative block w-full px-4 py-3 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent">
+                                <option value="">Select category</option>
+                                <option value="technology">Technology</option>
+                                <option value="healthcare">Healthcare</option>
+                                <option value="finance">Finance</option>
+                                <option value="retail">Retail</option>
+                                <option value="manufacturing">Manufacturing</option>
+                                <option value="education">Education</option>
+                                <option value="real_estate">Real Estate</option>
+                                <option value="consulting">Consulting</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="job_type_search" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                                Job Type / Title *
+                            </label>
+                            <input id="job_type_search" name="job_type_search" type="text" required
+                                   class="appearance-none relative block w-full px-4 py-3 border border-slate-300 dark:border-slate-600 placeholder-slate-400 dark:placeholder-slate-500 text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent"
+                                   placeholder="e.g., CEO, CTO, VP Sales or Sales Director">
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Enter job titles (comma-separated for multiple: e.g., "CEO, CTO, VP Sales")</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Additional Notes -->
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">Additional Information</h2>
+                    
+                    <div>
+                        <label for="additional_notes" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                            Additional Notes or Requirements (Optional)
+                        </label>
+                        <textarea id="additional_notes" name="additional_notes" rows="4"
+                                  class="appearance-none relative block w-full px-4 py-3 border border-slate-300 dark:border-slate-600 placeholder-slate-400 dark:placeholder-slate-500 text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent"
+                                  placeholder="Any specific requirements, preferences, or additional information that would help us generate better leads for you?"></textarea>
+                    </div>
+
+                    <div class="mt-6">
+                        <label class="flex items-start">
+                            <input type="checkbox" name="follow_up" value="yes" class="mt-1 mr-3">
+                            <span class="text-sm text-slate-600 dark:text-slate-400">
+                                I'd like to receive a follow-up call to discuss my lead generation needs in detail
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="pt-6">
+                    <button type="submit" class="w-full bg-accent-600 dark:bg-accent-500 text-white py-4 rounded-lg font-semibold text-lg hover:bg-accent-500 dark:hover:bg-accent-400 transition transform hover:scale-105 shadow-lg">
+                        Submit ICP & Start Generating Leads
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Info Box -->
+        <div class="mt-8 bg-accent-50 dark:bg-accent-900/20 rounded-lg p-6 border border-accent-200 dark:border-accent-800">
+            <div class="flex items-start">
+                <div class="flex-shrink-0">
+                    <svg class="h-6 w-6 text-accent-600 dark:text-accent-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div class="ml-3">
+                    <h3 class="text-sm font-medium text-accent-800 dark:text-accent-300">
+                        What happens next?
+                    </h3>
+                    <div class="mt-2 text-sm text-accent-700 dark:text-accent-300">
+                        <p class="mb-2">After you submit your ICP:</p>
+                        <ol class="list-decimal list-inside space-y-1 ml-2">
+                            <li>We use your Apollo.io API key to search for leads matching your filters</li>
+                            <li>Leads are retrieved with email addresses and LinkedIn profiles</li>
+                            <li>All leads are automatically saved to your account</li>
+                            <li>You can immediately access and export your leads from the dashboard</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Back to Dashboard -->
+        <div class="mt-6 text-center">
+            <a href="{% url 'dashboard' %}" class="text-accent-600 dark:text-accent-400 hover:text-accent-700 dark:text-accent-300 font-medium">
+                ← Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white mt-12 py-8 border-t border-slate-200 dark:border-slate-700">
+        <div class="container mx-auto px-6 text-center text-slate-600 dark:text-slate-400">
+            <p>&copy; 2024 LeadGen Pro. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>
+

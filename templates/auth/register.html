@@ -1,0 +1,415 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - LeadGen Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        canvas: {
+                            light: '#FAFAF9',
+                            dark: '#0F172A',
+                        },
+                        accent: {
+                            500: '#0D9488',
+                            600: '#0F766E',
+                            400: '#2DD4BF',
+                        },
+                        pop: {
+                            500: '#F97316',
+                            600: '#EA580C',
+                            400: '#FB923C',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::selection {
+            background: #F97316;
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-canvas-light dark:bg-canvas-dark min-h-screen py-12 px-4 sm:px-6 lg:px-8 transition-colors duration-500">
+    <div class="max-w-2xl mx-auto">
+        <!-- Theme Toggle -->
+        <div class="flex justify-end mb-4">
+            <button id="themeToggle" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 transition-colors">
+                <i data-lucide="moon" class="w-5 h-5 hidden dark:block"></i>
+                <i data-lucide="sun" class="w-5 h-5 block dark:hidden"></i>
+            </button>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="mb-8">
+            <div class="flex items-center">
+                <div class="flex-1 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                    <div id="progressBar" class="h-2 bg-accent-600 dark:bg-accent-500 transition-all duration-300" style="width: 33%"></div>
+                </div>
+            </div>
+            <div class="mt-2 text-sm text-slate-600 dark:text-slate-400 text-center">
+                <span id="stepIndicator">Step 1 of 3</span>
+            </div>
+        </div>
+
+        <!-- Form Container -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl p-8 md:p-12 border border-slate-200 dark:border-slate-700 transition-colors">
+            <!-- Header -->
+            <div class="mb-8">
+                <div class="flex items-center justify-center mb-4">
+                    <div class="bg-accent-500 text-white p-3 rounded-xl shadow-lg shadow-accent-500/30">
+                        <i data-lucide="zap" class="w-8 h-8"></i>
+                    </div>
+                </div>
+                <h2 class="text-3xl font-extrabold text-slate-900 dark:text-white text-center">
+                    Create your account
+                </h2>
+                <p class="mt-2 text-center text-sm text-slate-600 dark:text-slate-400">
+                    Already have an account?
+                    <a href="{% url 'login' %}" class="font-medium text-accent-600 dark:text-accent-400 hover:text-accent-500 dark:hover:text-accent-300">
+                        Sign in
+                    </a>
+                </p>
+            </div>
+
+            {% if messages %}
+                <div class="mb-6">
+                    {% for message in messages %}
+                        <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 px-4 py-3 rounded-lg">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <!-- Multi-Step Form -->
+            <form id="registrationForm" method="POST" action="{% url 'register' %}" class="space-y-6">
+                {% csrf_token %}
+                
+                <!-- Step 1: Account Information -->
+                <div id="step1" class="form-step">
+                    <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-4">Account Information</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="first_name" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                                First Name *
+                            </label>
+                            <input id="first_name" name="first_name" type="text" required
+                                   class="appearance-none relative block w-full px-4 py-3 border border-slate-300 dark:border-slate-600 placeholder-slate-400 dark:placeholder-slate-500 text-slate-900 dark:text-white bg-white dark:bg-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent transition-colors"
+                                   placeholder="John">
+                        </div>
+                        
+                        <div>
+                            <label for="last_name" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                                Last Name *
+                            </label>
+                            <input id="last_name" name="last_name" type="text" required
+                                   class="appearance-none relative block w-full px-4 py-3 border border-slate-300 dark:border-slate-600 placeholder-slate-400 dark:placeholder-slate-500 text-slate-900 dark:text-white bg-white dark:bg-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent transition-colors"
+                                   placeholder="Doe">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="username" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                            Username *
+                        </label>
+                        <input id="username" name="username" type="text" required
+                               class="appearance-none relative block w-full px-4 py-3 border border-slate-300 dark:border-slate-600 placeholder-slate-400 dark:placeholder-slate-500 text-slate-900 dark:text-white bg-white dark:bg-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent transition-colors"
+                               placeholder="johndoe">
+                        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">This will be your unique username</p>
+                    </div>
+
+                    <div>
+                        <label for="email" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                            Email Address *
+                        </label>
+                        <input id="email" name="email" type="email" autocomplete="email" required
+                               class="appearance-none relative block w-full px-4 py-3 border border-slate-300 dark:border-slate-600 placeholder-slate-400 dark:placeholder-slate-500 text-slate-900 dark:text-white bg-white dark:bg-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent transition-colors"
+                               placeholder="john@company.com">
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="password" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                                Password *
+                            </label>
+                            <input id="password" name="password1" type="password" required
+                                   class="appearance-none relative block w-full px-4 py-3 border border-slate-300 dark:border-slate-600 placeholder-slate-400 dark:placeholder-slate-500 text-slate-900 dark:text-white bg-white dark:bg-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent transition-colors"
+                                   placeholder="Enter password">
+                            <div class="mt-2 space-y-1 text-xs text-slate-500 dark:text-slate-400">
+                                <p>Password must contain:</p>
+                                <ul class="list-disc list-inside">
+                                    <li id="length-check">At least 8 characters</li>
+                                    <li id="num-check">At least one number</li>
+                                    <li id="letter-check">At least one letter</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="password2" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                                Confirm Password *
+                            </label>
+                            <input id="password2" name="password2" type="password" required
+                                   class="appearance-none relative block w-full px-4 py-3 border border-slate-300 dark:border-slate-600 placeholder-slate-400 dark:placeholder-slate-500 text-slate-900 dark:text-white bg-white dark:bg-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent transition-colors"
+                                   placeholder="Re-enter password">
+                            <div id="match-check" class="mt-2 text-xs"></div>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="nextStep()" class="w-full bg-accent-600 dark:bg-accent-500 text-white py-3 px-4 rounded-lg font-semibold hover:bg-accent-500 dark:hover:bg-accent-400 transition mt-6 shadow-lg shadow-accent-500/30">
+                        Continue
+                    </button>
+                </div>
+
+                <!-- Step 2: Company Information -->
+                <div id="step2" class="form-step hidden">
+                    <h3 class="text-xl font-bold text-gray-900 mb-4">Company Information</h3>
+                    
+                    <div>
+                        <label for="company_name" class="block text-sm font-semibold text-gray-700 mb-2">
+                            Company Name *
+                        </label>
+                        <input id="company_name" name="company_name" type="text" required
+                               class="appearance-none relative block w-full px-4 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-transparent"
+                               placeholder="Acme Inc.">
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="company_size" class="block text-sm font-semibold text-gray-700 mb-2">
+                                Company Size *
+                            </label>
+                            <select id="company_size" name="company_size" required
+                                    class="appearance-none relative block w-full px-4 py-3 border border-gray-300 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+                                <option value="">Select size</option>
+                                <option value="1-10">1-10 employees</option>
+                                <option value="11-50">11-50 employees</option>
+                                <option value="51-200">51-200 employees</option>
+                                <option value="201-500">201-500 employees</option>
+                                <option value="501-1000">501-1000 employees</option>
+                                <option value="1000+">1000+ employees</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="industry" class="block text-sm font-semibold text-gray-700 mb-2">
+                                Industry *
+                            </label>
+                            <select id="industry" name="industry" required
+                                    class="appearance-none relative block w-full px-4 py-3 border border-gray-300 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+                                <option value="">Select industry</option>
+                                <option value="technology">Technology</option>
+                                <option value="healthcare">Healthcare</option>
+                                <option value="finance">Finance</option>
+                                <option value="retail">Retail</option>
+                                <option value="manufacturing">Manufacturing</option>
+                                <option value="education">Education</option>
+                                <option value="real_estate">Real Estate</option>
+                                <option value="consulting">Consulting</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="website" class="block text-sm font-semibold text-gray-700 mb-2">
+                            Company Website
+                        </label>
+                        <input id="website" name="website" type="url"
+                               class="appearance-none relative block w-full px-4 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-transparent"
+                               placeholder="https://www.company.com">
+                    </div>
+
+                    <div class="flex gap-4 mt-6">
+                    <button type="button" onclick="prevStep()" class="flex-1 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 py-3 px-4 rounded-lg font-semibold hover:bg-slate-200 dark:hover:bg-slate-600 transition">
+                        Back
+                    </button>
+                    <button type="button" onclick="nextStep()" class="flex-1 bg-accent-600 dark:bg-accent-500 text-white py-3 px-4 rounded-lg font-semibold hover:bg-accent-500 dark:hover:bg-accent-400 transition shadow-lg shadow-accent-500/30">
+                        Continue
+                    </button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Preferences & Terms -->
+                <div id="step3" class="form-step hidden">
+                    <h3 class="text-xl font-bold text-gray-900 mb-4">Preferences & Terms</h3>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            What brings you to LeadGen Pro? *
+                        </label>
+                        <div class="space-y-2">
+                            <label class="flex items-center p-3 border border-gray-300 rounded-lg hover:bg-indigo-50 cursor-pointer">
+                                <input type="checkbox" name="goals" value="generate_leads" class="mr-3">
+                                <span>Generate qualified leads for my business</span>
+                            </label>
+                            <label class="flex items-center p-3 border border-gray-300 rounded-lg hover:bg-indigo-50 cursor-pointer">
+                                <input type="checkbox" name="goals" value="grow_revenue" class="mr-3">
+                                <span>Grow revenue through targeted outreach</span>
+                            </label>
+                            <label class="flex items-center p-3 border border-gray-300 rounded-lg hover:bg-indigo-50 cursor-pointer">
+                                <input type="checkbox" name="goals" value="scale_operations" class="mr-3">
+                                <span>Scale my sales operations</span>
+                            </label>
+                            <label class="flex items-center p-3 border border-gray-300 rounded-lg hover:bg-indigo-50 cursor-pointer">
+                                <input type="checkbox" name="goals" value="automate" class="mr-3">
+                                <span>Automate my lead generation process</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4 mt-6">
+                        <label class="flex items-start">
+                            <input type="checkbox" name="terms" required class="mt-1 mr-3">
+                            <span class="text-sm text-gray-600">
+                                I agree to the <a href="#" class="text-indigo-600 hover:text-indigo-500">Terms of Service</a> and <a href="#" class="text-indigo-600 hover:text-indigo-500">Privacy Policy</a> *
+                            </span>
+                        </label>
+
+                        <label class="flex items-start">
+                            <input type="checkbox" name="marketing" class="mt-1 mr-3">
+                            <span class="text-sm text-gray-600">
+                                I'd like to receive product updates and marketing emails
+                            </span>
+                        </label>
+                    </div>
+
+                    <div class="flex gap-4 mt-6">
+                        <button type="button" onclick="prevStep()" class="flex-1 bg-gray-100 text-gray-700 py-3 px-4 rounded-lg font-semibold hover:bg-gray-200 transition">
+                            Back
+                        </button>
+                        <button type="submit" class="flex-1 bg-accent-600 dark:bg-accent-500 text-white py-3 px-4 rounded-lg font-semibold hover:bg-accent-500 dark:hover:bg-accent-400 transition shadow-lg shadow-accent-500/30">
+                            Create Account
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Back to Home -->
+            <div class="mt-8 text-center">
+                <a href="{% url 'home' %}" class="text-sm text-accent-600 dark:text-accent-400 hover:text-accent-500 dark:hover:text-accent-300">
+                    ← Back to home
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+        
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+
+        themeToggle?.addEventListener('click', () => {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.theme = 'light';
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.theme = 'dark';
+            }
+        });
+
+        let currentStep = 1;
+        const totalSteps = 3;
+
+        function nextStep() {
+            if (currentStep < totalSteps) {
+                document.getElementById(`step${currentStep}`).classList.add('hidden');
+                currentStep++;
+                document.getElementById(`step${currentStep}`).classList.remove('hidden');
+                updateProgress();
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                document.getElementById(`step${currentStep}`).classList.add('hidden');
+                currentStep--;
+                document.getElementById(`step${currentStep}`).classList.remove('hidden');
+                updateProgress();
+            }
+        }
+
+        function updateProgress() {
+            const progress = (currentStep / totalSteps) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('stepIndicator').textContent = `Step ${currentStep} of ${totalSteps}`;
+        }
+
+        // Password validation
+        const passwordInput = document.getElementById('password');
+        const confirmPasswordInput = document.getElementById('password2');
+
+        function updatePasswordChecks() {
+            const password = passwordInput.value;
+            const confirm = confirmPasswordInput.value;
+
+            // Length check
+            if (password.length >= 8) {
+                document.getElementById('length-check').classList.add('text-green-600', 'dark:text-green-400');
+                document.getElementById('length-check').classList.remove('text-slate-500', 'dark:text-slate-400');
+            } else {
+                document.getElementById('length-check').classList.remove('text-green-600', 'dark:text-green-400');
+                document.getElementById('length-check').classList.add('text-slate-500', 'dark:text-slate-400');
+            }
+
+            // Number check
+            if (/\d/.test(password)) {
+                document.getElementById('num-check').classList.add('text-green-600', 'dark:text-green-400');
+                document.getElementById('num-check').classList.remove('text-slate-500', 'dark:text-slate-400');
+            } else {
+                document.getElementById('num-check').classList.remove('text-green-600', 'dark:text-green-400');
+                document.getElementById('num-check').classList.add('text-slate-500', 'dark:text-slate-400');
+            }
+
+            // Letter check
+            if (/[a-zA-Z]/.test(password)) {
+                document.getElementById('letter-check').classList.add('text-green-600', 'dark:text-green-400');
+                document.getElementById('letter-check').classList.remove('text-slate-500', 'dark:text-slate-400');
+            } else {
+                document.getElementById('letter-check').classList.remove('text-green-600', 'dark:text-green-400');
+                document.getElementById('letter-check').classList.add('text-slate-500', 'dark:text-slate-400');
+            }
+
+            // Match check
+            const matchCheck = document.getElementById('match-check');
+            if (confirm && confirm === password) {
+                matchCheck.textContent = '✓ Passwords match';
+                matchCheck.classList.add('text-green-600', 'dark:text-green-400');
+                matchCheck.classList.remove('text-red-600', 'dark:text-red-400');
+            } else if (confirm) {
+                matchCheck.textContent = '✗ Passwords do not match';
+                matchCheck.classList.add('text-red-600', 'dark:text-red-400');
+                matchCheck.classList.remove('text-green-600', 'dark:text-green-400');
+            } else {
+                matchCheck.textContent = '';
+            }
+        }
+
+        passwordInput.addEventListener('input', updatePasswordChecks);
+        confirmPasswordInput.addEventListener('input', updatePasswordChecks);
+    </script>
+</body>
+</html>
+

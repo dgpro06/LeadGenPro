@@ -1,0 +1,224 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload CSV - LeadGen Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        canvas: {
+                            light: '#FAFAF9',
+                            dark: '#0F172A',
+                        },
+                        accent: {
+                            500: '#0D9488',
+                            600: '#0F766E',
+                            400: '#2DD4BF',
+                        },
+                        pop: {
+                            500: '#F97316',
+                            600: '#EA580C',
+                            400: '#FB923C',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::selection {
+            background: #F97316;
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-canvas-light dark:bg-canvas-dark min-h-screen transition-colors duration-500">
+    <!-- Navigation -->
+    <nav class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-md transition-colors">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <a href="{% url 'dashboard' %}" class="flex items-center space-x-2">
+                    <div class="bg-accent-500 text-white p-1.5 rounded-lg shadow-lg shadow-accent-500/30">
+                        <i data-lucide="zap" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-2xl font-bold text-slate-900 dark:text-white">LeadGen Pro</span>
+                </a>
+                <div class="flex items-center space-x-4">
+                    <button id="themeToggle" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 transition-colors">
+                        <i data-lucide="moon" class="w-5 h-5 hidden dark:block"></i>
+                        <i data-lucide="sun" class="w-5 h-5 block dark:hidden"></i>
+                    </button>
+                    <a href="{% url 'dashboard' %}" class="text-slate-700 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 transition">Dashboard</a>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-400">
+                            <i data-lucide="user" class="w-4 h-4"></i>
+                        </div>
+                        <span class="text-slate-700 dark:text-slate-300 font-medium">{{ user.username }}</span>
+                    </div>
+                    <form method="POST" action="{% url 'logout' %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="text-slate-600 dark:text-slate-400 hover:text-accent-600 dark:hover:text-accent-400 transition">Sign Out</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Upload Content -->
+    <div class="container mx-auto px-6 py-12">
+        <div class="max-w-3xl mx-auto">
+            <!-- Header -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-8 mb-8 border border-slate-200 dark:border-slate-700 transition-colors">
+                <h1 class="text-3xl font-bold text-slate-900 dark:text-white mb-2">
+                    Upload CSV File
+                </h1>
+                <p class="text-slate-600 dark:text-slate-400">
+                    Upload a CSV file containing potential clients. We'll extract emails and company website links.
+                </p>
+            </div>
+
+            <!-- Messages -->
+            {% if messages %}
+            <div class="mb-6">
+                {% for message in messages %}
+                <div class="bg-{% if message.tags == 'error' %}red{% elif message.tags == 'warning' %}yellow{% else %}green{% endif %}-100 border border-{% if message.tags == 'error' %}red{% elif message.tags == 'warning' %}yellow{% else %}green{% endif %}-400 text-{% if message.tags == 'error' %}red{% elif message.tags == 'warning' %}yellow{% else %}green{% endif %}-700 px-4 py-3 rounded-lg mb-4">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Upload Form -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-8 border border-slate-200 dark:border-slate-700 transition-colors">
+                <form method="POST" enctype="multipart/form-data" id="uploadForm">
+                    {% csrf_token %}
+                    
+                    <div class="mb-6">
+                        <label for="csv_file" class="block text-sm font-semibold text-gray-700 mb-2">
+                            Select CSV File *
+                        </label>
+                        <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-slate-300 dark:border-slate-600 border-dashed rounded-lg hover:border-accent-500 dark:hover:border-accent-400 transition">
+                            <div class="space-y-1 text-center">
+                                <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                                    <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                                <div class="flex text-sm text-gray-600">
+                                    <label for="csv_file" class="relative cursor-pointer bg-white dark:bg-slate-700 rounded-md font-medium text-accent-600 dark:text-accent-400 hover:text-accent-500 dark:hover:text-accent-300 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-accent-500">
+                                        <span>Upload a file</span>
+                                        <input id="csv_file" name="csv_file" type="file" accept=".csv" class="sr-only" required>
+                                    </label>
+                                    <p class="pl-1 text-slate-600 dark:text-slate-400">or drag and drop</p>
+                                </div>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">CSV files only</p>
+                                <p id="fileName" class="text-sm text-accent-600 dark:text-accent-400 font-medium mt-2"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-accent-50 dark:bg-accent-900/20 border border-accent-200 dark:border-accent-800 rounded-lg p-4 mb-6">
+                        <h3 class="text-sm font-semibold text-accent-900 dark:text-accent-200 mb-2">CSV Format Requirements:</h3>
+                        <ul class="text-sm text-accent-800 dark:text-accent-300 space-y-1 list-disc list-inside">
+                            <li>Your CSV must have a column for <strong>email</strong> (required)</li>
+                            <li>Optional columns: <strong>website</strong>, <strong>company</strong>, <strong>name</strong></li>
+                            <li>Column names can be: email, e-mail, email_address, website, company_website, company, name, etc.</li>
+                            <li>The system will automatically detect these columns</li>
+                        </ul>
+                    </div>
+
+                    <div class="flex justify-end space-x-4">
+                        <a href="{% url 'dashboard' %}" class="px-6 py-3 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg font-semibold hover:bg-slate-300 dark:hover:bg-slate-600 transition">
+                            Cancel
+                        </a>
+                        <button type="submit" class="px-6 py-3 bg-accent-600 dark:bg-accent-500 text-white rounded-lg font-semibold hover:bg-accent-500 dark:hover:bg-accent-400 transition shadow-lg shadow-accent-500/30">
+                            Upload & Process
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Example CSV Format -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-8 mt-8 border border-slate-200 dark:border-slate-700 transition-colors">
+                <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">Example CSV Format</h2>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full border border-gray-300">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-2 border border-gray-300 text-left text-sm font-semibold text-gray-700">email</th>
+                                <th class="px-4 py-2 border border-gray-300 text-left text-sm font-semibold text-gray-700">website</th>
+                                <th class="px-4 py-2 border border-gray-300 text-left text-sm font-semibold text-gray-700">company</th>
+                                <th class="px-4 py-2 border border-gray-300 text-left text-sm font-semibold text-gray-700">name</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="px-4 py-2 border border-gray-300 text-sm text-gray-700">john@example.com</td>
+                                <td class="px-4 py-2 border border-gray-300 text-sm text-gray-700">example.com</td>
+                                <td class="px-4 py-2 border border-gray-300 text-sm text-gray-700">Example Corp</td>
+                                <td class="px-4 py-2 border border-gray-300 text-sm text-gray-700">John Doe</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-2 border border-gray-300 text-sm text-gray-700">jane@company.com</td>
+                                <td class="px-4 py-2 border border-gray-300 text-sm text-gray-700">company.com</td>
+                                <td class="px-4 py-2 border border-gray-300 text-sm text-gray-700">Company Inc</td>
+                                <td class="px-4 py-2 border border-gray-300 text-sm text-gray-700">Jane Smith</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-slate-900 mt-12 py-8 border-t border-slate-200 dark:border-slate-800 transition-colors">
+        <div class="container mx-auto px-6 text-center text-slate-500 dark:text-slate-400">
+            <p>&copy; 2024 LeadGen Pro. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+        
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+
+        themeToggle?.addEventListener('click', () => {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.theme = 'light';
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.theme = 'dark';
+            }
+        });
+        
+        // Update file name display
+        document.getElementById('csv_file').addEventListener('change', function(e) {
+            const fileName = e.target.files[0]?.name;
+            const fileNameDisplay = document.getElementById('fileName');
+            if (fileName) {
+                fileNameDisplay.textContent = `Selected: ${fileName}`;
+            } else {
+                fileNameDisplay.textContent = '';
+            }
+        });
+    </script>
+</body>
+</html>
+

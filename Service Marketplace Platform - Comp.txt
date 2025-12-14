@@ -1,0 +1,412 @@
+Service Marketplace Platform - Complete Implementation Plan
+Project Overview
+Build QuickFix, a complete service marketplace platform where customers can discover providers, communicate with them, make service requests, track providers on a map, call them, and rate them. The platform consists of:
+
+Backend: Flask REST API with WebSocket support (Socket.IO)
+Customer PWA: React app for customers to find and book services
+Provider PWA: React app for service providers to manage bookings and offers
+Admin Dashboard: React app for platform administration
+Architecture
+┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐
+│  Customer PWA   │  │  Provider PWA   │  │  Admin Dashboard│
+│   (React+Vite)  │  │   (React+Vite)  │  │   (React+Vite)  │
+└────────┬────────┘  └────────┬────────┘  └────────┬────────┘
+         │                    │                    │
+         └────────────────────┼────────────────────┘
+                              │
+                    ┌─────────▼──────────┐
+                    │  Flask Backend     │
+                    │  (REST + SocketIO) │
+                    └─────────┬──────────┘
+                              │
+                    ┌─────────▼──────────┐
+                    │  SQLite/Postgres   │
+                    └────────────────────┘
+Implementation Phases
+Phase 1: Backend Foundation & Core Setup
+1.1 Project Structure Setup
+
+Create project directory structure
+Initialize backend folder with Flask app factory pattern
+Create three frontend app folders (customer-pwa, provider-pwa, admin-dashboard)
+Set up Git repository and .gitignore
+1.2 Backend Core Configuration
+
+Create backend/app.py - Flask app factory
+Create backend/config.py - Environment-based configuration (dev/prod)
+Create backend/extensions.py - Initialize Flask extensions (SQLAlchemy, JWT, SocketIO)
+Create backend/run.py - Development server entry point
+Set up backend/requirements.txt with dependencies
+Configure CORS for all frontend apps
+Set up error handling middleware
+1.3 Database Models
+
+Create backend/app/models/ directory
+Implement core models:
+User - Base user model (id, email, password_hash, role, created_at)
+Customer - Customer profile (user_id, name, phone, address, rating_avg)
+Provider - Provider profile (user_id, name, phone, category, documents, verified, rating_avg, service_area, hourly_rate)
+Job / ServiceRequest - Service requests (customer_id, provider_id, title, description, category, status, price, location, created_at)
+Booking - Bookings linked to service requests
+Message - Chat messages (conversation_id, sender_id, receiver_id, content, timestamp)
+Conversation - Conversation threads (customer_id, provider_id, last_message_at)
+Rating / Review - Reviews (job_id, customer_id, provider_id, rating, review_text)
+LocationUpdate - Provider location tracking (provider_id, latitude, longitude, timestamp)
+Notification - User notifications (user_id, type, message, read, created_at)
+Set up database initialization and migrations
+1.4 Authentication Module
+
+Create backend/app/auth/ module
+Implement password hashing with bcrypt
+Create JWT token generation and validation
+Implement routes:
+POST /api/auth/register - User registration (customer/provider)
+POST /api/auth/login - JWT token generation
+POST /api/auth/refresh - Token refresh
+POST /api/auth/logout - Token blacklisting
+Create role-based access decorators (@customer_required, @provider_required, @admin_required)
+Phase 2: Backend API Modules
+2.1 Users Module
+
+Create backend/app/users/ module
+Implement routes:
+GET /api/users/profile - Get user profile
+PUT /api/users/profile - Update user profile
+GET /api/users/job-history - Customer job history
+GET /api/users/ratings - User ratings and reviews
+2.2 Providers Module
+
+Create backend/app/providers/ module
+Implement routes:
+POST /api/providers/register - Provider professional registration
+GET /api/providers/search - Search providers (filters: category, price, area, rating)
+GET /api/providers/<id> - Provider details with reviews and contact info
+GET /api/providers/nearby - Nearby providers (lat/lng, distance calculation)
+PUT /api/providers/profile - Update provider profile
+POST /api/providers/documents - Upload verification documents
+GET /api/provider/profile - Get provider's own profile
+PUT /api/provider/profile - Update provider's own profile
+GET /api/provider/stats - Provider statistics
+PUT /api/provider/availability - Update availability status
+2.3 Jobs/Service Requests Module
+
+Create backend/app/jobs/ or backend/app/service_requests/ module
+Implement routes:
+POST /api/jobs/create or POST /api/customer/requests - Create service request
+GET /api/jobs/available or GET /api/provider/requests - Get available requests (provider view)
+POST /api/jobs/<id>/accept or POST /api/provider/requests/<id>/offer - Provider submits offer
+GET /api/customer/requests - Customer's service requests
+GET /api/customer/requests/<id>/offers - Get offers for a request
+POST /api/customer/requests/<id>/accept-offer - Accept provider offer (creates booking)
+GET /api/jobs/<id> - Job details
+PUT /api/jobs/<id>/status - Update job status
+GET /api/provider/bookings - Provider's bookings
+PUT /api/provider/bookings/<id>/status - Update booking status
+Implement job matching logic (category, location, availability)
+2.4 Bookings Module
+
+Create backend/app/bookings/ module
+Implement routes:
+GET /api/customer/bookings - Customer's bookings
+GET /api/provider/bookings - Provider's bookings
+GET /api/bookings/<id> - Booking details
+PUT /api/bookings/<id>/status - Update booking status
+2.5 Messaging Module
+
+Create backend/app/messaging/ or backend/app/chat/ module
+Implement REST routes:
+POST /api/customer/conversations - Start conversation with provider
+GET /api/customer/conversations - List customer's conversations
+GET /api/customer/conversations/<id>/messages - Get messages in conversation
+POST /api/customer/conversations/<id>/messages - Send message
+Similar endpoints for provider side
+Implement Socket.IO handlers for real-time messaging:
+join_room(conversation_id) - Join conversation room
+send_message - Real-time message sending
+message event - Broadcast to room participants
+2.6 Location Module
+
+Create backend/app/location/ module
+Implement Socket.IO handlers:
+update_location - Provider sends location updates
+location_update event - Broadcast to customer
+Implement REST route:
+GET /api/location/<provider_id> - Get current provider location
+Store location history in database
+2.7 Ratings/Reviews Module
+
+Create backend/app/ratings/ or enhance existing module
+Implement routes:
+POST /api/bookings/<id>/review - Submit review after booking completion
+GET /api/providers/<id>/reviews - Get provider reviews
+GET /api/providers/<id>/rating-stats - Get rating statistics
+Ensure Provider.update_rating() is called after review creation
+2.8 Admin Module
+
+Create backend/app/admin/ module
+Implement routes:
+GET /api/admin/dashboard - Dashboard stats (user count, job stats)
+GET /api/admin/users - List all users
+GET /api/admin/jobs - List all jobs
+GET /api/admin/chats - View chat logs
+POST /api/admin/providers/<id>/verify - Verify provider
+POST /api/admin/users/<id>/suspend - Suspend account
+POST /api/admin/jobs/<id>/flag - Flag for fraud review
+2.9 Bot Module (Optional)
+
+Create backend/app/bot/ module
+Implement OpenAI integration:
+POST /api/bot/chat - Chatbot endpoint
+Context management for conversation history
+Rate limiting for API calls
+2.10 Utilities
+
+Create backend/app/utils/ module
+Implement decorators: @jwt_required, @customer_required, @provider_required, @admin_required
+Create input validation helpers
+Create error response formatters
+Phase 3: Customer PWA Frontend
+3.1 Project Setup
+
+Initialize React + Vite project in customer-pwa/
+Install dependencies (React Router, Axios, Socket.IO client, map library)
+Create .env file with REACT_APP_API_URL
+Set up PWA manifest and service worker configuration
+Create project structure (components, pages, services, context, hooks, styles)
+3.2 Core Infrastructure
+
+Create src/services/api.js - Axios instance with interceptors for authentication
+Create src/context/AuthContext.jsx - Customer authentication state management
+Create src/services/authService.js - Customer registration, login, logout
+Create src/components/ProtectedRoute.jsx - Route guard for authenticated pages
+Set up React Router in src/App.jsx
+3.3 Reusable Components
+
+Create src/components/Button.jsx & .css - Reusable button with variants
+Create src/components/Input.jsx & .css - Form input component
+Create src/components/Logo.jsx & .css - QuickFix logo component
+Create src/components/RatingDisplay.jsx & .css - Star rating visualization
+Create src/components/index.js - Export all components
+Create src/styles/global.css - CSS variables for design system
+3.4 Authentication Pages
+
+Create src/pages/Welcome.jsx & .css - Landing page
+Create src/pages/SignIn.jsx & .css - Customer login page
+Create src/pages/SignUp.jsx & .css - Customer registration page
+3.5 Customer Pages
+
+Create src/pages/Dashboard.jsx & .css - Customer dashboard with stats
+Create src/pages/Providers.jsx & .css - Provider listing with search/filters
+Create src/pages/ProviderDetail.jsx & .css - Provider detail page with:
+Full provider info, rating display, reviews
+Call button (tel: protocol)
+Message button
+Request Service button
+Create src/pages/ServiceRequest.jsx & .css - Create service request with:
+Map picker for location selection
+Category selection
+Description and requirements
+Create src/pages/MyRequests.jsx & .css - View service requests and offers
+Create src/pages/Bookings.jsx & .css - Customer bookings with:
+Live tracking map (when provider location available)
+Status updates
+Create src/pages/Conversations.jsx & .css - List of conversations
+Create src/pages/Chat.jsx & .css - Individual chat interface with Socket.IO
+Create src/pages/Location.jsx & .css - Nearby providers with map/list toggle
+Create src/pages/Profile.jsx & .css - Customer profile management
+3.6 Service Layer
+
+Create src/services/providerService.js - Provider search, details, nearby
+Create src/services/serviceRequestService.js - Create requests, view offers
+Create src/services/bookingService.js - Get bookings, track status
+Create src/services/messagingService.js - Conversations, messages
+Create src/services/locationService.js - Location tracking
+3.7 Real-time Features
+
+Integrate Socket.IO client for:
+Real-time chat messages
+Location updates from providers
+Booking status notifications
+New offer notifications
+Phase 4: Provider PWA Frontend
+4.1 Project Setup
+
+Initialize React + Vite project in provider-pwa/
+Install dependencies (React Router, Axios, Socket.IO client)
+Create .env file with REACT_APP_API_URL
+Set up PWA manifest and service worker
+Create project structure
+4.2 Core Infrastructure
+
+Create src/services/api.js - Axios instance with interceptors
+Create src/context/AuthContext.jsx - Provider authentication state
+Create src/services/authService.js - Provider registration, login, logout
+Create src/components/ProtectedRoute.jsx - Route guard
+Set up React Router in src/App.jsx
+4.3 Reusable Components
+
+Create src/components/Button.jsx & .css
+Create src/components/Input.jsx & .css
+Create src/components/Logo.jsx & .css
+Create src/components/index.js
+Create src/styles/global.css - Design system (configurable for Figma)
+4.4 Authentication Pages
+
+Create src/pages/Welcome.jsx & .css - Provider landing page
+Create src/pages/SignIn.jsx & .css - Provider login
+Create src/pages/SignUp.jsx & .css - Provider registration with category selection
+4.5 Provider Pages
+
+Create src/pages/Dashboard.jsx & .css - Provider dashboard with:
+Statistics (total bookings, pending, completed, rating)
+Recent bookings list
+Quick availability toggle
+Verification status indicator
+Create src/pages/Bookings.jsx & .css - Bookings management with:
+Status filters (pending, confirmed, in-progress, completed, cancelled)
+Update booking status
+View booking details
+Create src/pages/ServiceRequests.jsx & .css - View open requests with:
+Filter by category
+Submit price offers (amount, message, ETA)
+Track offer status
+Create src/pages/Conversations.jsx & .css - Provider conversations list
+Create src/pages/Chat.jsx & .css - Provider chat interface
+Create src/pages/Profile.jsx & .css - Profile management with:
+View/edit profile (description, service area, hourly rate)
+Update availability status
+View verification status
+4.6 Service Layer
+
+Create src/services/providerService.js - Profile management, availability, statistics
+Create src/services/bookingService.js - Get bookings, update status
+Create src/services/serviceRequestService.js - Get open requests, submit offers
+Create src/services/messagingService.js - Conversations, messages
+4.7 Real-time Features
+
+Integrate Socket.IO client for:
+Real-time chat messages
+New service request notifications
+Booking status updates
+Location sharing (when job active)
+Phase 5: Admin Dashboard Frontend
+5.1 Project Setup
+
+Initialize React + Vite project in admin-dashboard/
+Install dependencies (React Router, Axios, chart library)
+Create .env file with REACT_APP_API_URL
+Create project structure
+5.2 Core Infrastructure
+
+Create src/services/api.js - Axios instance with admin authentication
+Create src/context/AuthContext.jsx - Admin authentication
+Create src/services/authService.js - Admin login
+Create src/components/ProtectedRoute.jsx - Admin route guard
+Set up React Router in src/App.jsx
+5.3 Admin Pages
+
+Create src/pages/Login.jsx & .css - Admin login
+Create src/pages/Dashboard.jsx & .css - Admin dashboard with:
+Stats (user count, job stats, revenue)
+Charts and visualizations
+Create src/pages/Users.jsx & .css - User management with:
+List all users (customers, providers)
+Suspend/activate accounts
+Create src/pages/Jobs.jsx & .css - Job management with:
+List all jobs/requests
+Flag for fraud review
+Create src/pages/Providers.jsx & .css - Provider verification queue
+Create src/pages/ChatLogs.jsx & .css - Chat logs viewer
+5.4 Service Layer
+
+Create src/services/adminService.js - Admin API calls
+Phase 6: Testing & Polish
+6.1 Backend Testing
+
+Unit tests for models
+Integration tests for API endpoints
+Socket.IO event testing
+Authentication flow testing
+6.2 Frontend Testing
+
+Component tests (optional)
+Integration tests for key flows
+E2E testing for critical paths
+6.3 Security Hardening
+
+Implement rate limiting (Flask-Limiter)
+Input validation and sanitization
+SQL injection prevention verification
+CORS configuration review
+Environment variables for secrets
+Error logging and monitoring
+6.4 Performance Optimization
+
+Database query optimization
+Frontend code splitting
+Image optimization
+Caching strategies
+6.5 Documentation
+
+API documentation
+Frontend component documentation
+Setup instructions in README
+Deployment guide
+Key Files to Create
+Backend
+backend/app.py, backend/config.py, backend/extensions.py, backend/run.py
+backend/app/models/ (all model files)
+backend/app/auth/, backend/app/users/, backend/app/providers/, backend/app/jobs/, backend/app/bookings/, backend/app/messaging/, backend/app/location/, backend/app/ratings/, backend/app/admin/, backend/app/bot/, backend/app/utils/
+backend/requirements.txt, backend/.env.example
+Customer PWA
+customer-pwa/src/App.jsx, customer-pwa/src/main.jsx
+customer-pwa/src/components/ (Button, Input, Logo, RatingDisplay, ProtectedRoute)
+customer-pwa/src/pages/ (Welcome, SignIn, SignUp, Dashboard, Providers, ProviderDetail, ServiceRequest, MyRequests, Bookings, Conversations, Chat, Location, Profile)
+customer-pwa/src/services/ (api.js, authService.js, providerService.js, serviceRequestService.js, bookingService.js, messagingService.js, locationService.js)
+customer-pwa/src/context/AuthContext.jsx
+customer-pwa/src/styles/global.css
+customer-pwa/package.json, customer-pwa/vite.config.js, customer-pwa/manifest.json, customer-pwa/.env
+Provider PWA
+provider-pwa/src/App.jsx, provider-pwa/src/main.jsx
+provider-pwa/src/components/ (Button, Input, Logo, ProtectedRoute)
+provider-pwa/src/pages/ (Welcome, SignIn, SignUp, Dashboard, Bookings, ServiceRequests, Conversations, Chat, Profile)
+provider-pwa/src/services/ (api.js, authService.js, providerService.js, bookingService.js, serviceRequestService.js, messagingService.js)
+provider-pwa/src/context/AuthContext.jsx
+provider-pwa/src/styles/global.css
+provider-pwa/package.json, provider-pwa/vite.config.js, provider-pwa/manifest.json, provider-pwa/.env
+Admin Dashboard
+admin-dashboard/src/App.jsx, admin-dashboard/src/main.jsx
+admin-dashboard/src/pages/ (Login, Dashboard, Users, Jobs, Providers, ChatLogs)
+admin-dashboard/src/services/ (api.js, authService.js, adminService.js)
+admin-dashboard/src/context/AuthContext.jsx
+admin-dashboard/package.json, admin-dashboard/vite.config.js, admin-dashboard/.env
+Dependencies
+Backend
+Flask, Flask-SQLAlchemy, Flask-JWT-Extended
+Flask-SocketIO, python-socketio
+SQLAlchemy, bcrypt
+openai (for chatbot, optional)
+python-dotenv
+Flask-CORS
+Flask-Limiter (rate limiting)
+Frontend (all apps)
+React, React Router
+Vite
+Axios
+Socket.IO client
+Map library (react-leaflet + leaflet OR @react-google-maps/api)
+UI library (Material-UI, Tailwind CSS, or custom CSS)
+Implementation Order Priority
+Backend Foundation (Phase 1) - Must be completed first
+Backend API Modules (Phase 2) - Core functionality
+Customer PWA (Phase 3) - Primary user interface
+Provider PWA (Phase 4) - Service provider interface
+Admin Dashboard (Phase 5) - Platform management
+Testing & Polish (Phase 6) - Quality assurance
+Notes
+Design system in src/styles/global.css uses CSS variables that can be updated to match Figma designs
+All PWAs should have service workers for offline support
+Real-time features use Socket.IO for chat and location updates
+Location features require geolocation API permissions
+Call functionality uses tel: protocol for phone numbers
+Rating system updates provider averages automatically after reviews
